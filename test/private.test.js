@@ -125,3 +125,38 @@ test('manifiesto: validación de packs cifrados', () => {
   assert.ok(!validateManifest({ schemaVersion: 1, resourcepacks: [{ ...ok, file: 'A.zip' }] }).ok);
   assert.ok(!validateManifest({ schemaVersion: 1, resourcepacks: [ok, { ...ok, id: 'b', file: 'B.aep' }] }).ok, 'dos packs no pueden usar el mismo nombre en resourcepacks');
 });
+
+test('OptiFine: encuentra en Descargas solo el .jar correcto y el más reciente', () => {
+  const of = require('../src/main/core/optifine');
+  const d = fs.mkdtempSync(path.join(tmp, 'dl-'));
+  for (const n of ['OptiFine_1.20.1_HD_U_I6.jar', 'OptiFine_1.21.10_HD_U_J1.jar', 'otro.jar', 'OptiFine_1.21.1_HD_U_J1.jar.crdownload', 'OptiFine_1.21.1_HD_U_J1.jar']) fs.writeFileSync(path.join(d, n), 'x');
+  assert.strictEqual(path.basename(of.findDownloaded(d, '1.21.1')), 'OptiFine_1.21.1_HD_U_J1.jar');
+  const old = new Date(Date.now() - 86400000); fs.utimesSync(path.join(d, 'OptiFine_1.21.1_HD_U_J1.jar'), old, old);
+  fs.writeFileSync(path.join(d, 'preview_OptiFine_1.21.1_HD_U_J2_pre1.jar'), 'x');
+  assert.strictEqual(path.basename(of.findDownloaded(d, '1.21.1')), 'preview_OptiFine_1.21.1_HD_U_J2_pre1.jar');
+  assert.strictEqual(of.findDownloaded(path.join(d, 'no-existe'), '1.21.1'), null);
+});
+test('options.txt nuevo incluye la versión de datos y los packs omitidos se detectan', async () => {
+  const paths = fakePaths(path.join(tmp, 'g9'));
+  const m = { resourcepacks: [{ id: 'o', name: 'Solo Opti', category: 'required', file: 'O.zip', requiresOptifine: true, priority: 0 }, { id: 'n', name: 'Normal', category: 'required', file: 'N.zip', priority: 0 }] };
+  assert.deepStrictEqual(packs.blockedList(m, settings, { optifine: false }).map((p) => p.name), ['Solo Opti']);
+  assert.deepStrictEqual(packs.blockedList(m, settings, { optifine: true }), []);
+  packs.applyToOptions({ manifest: { resourcepacks: [] }, settings, paths });
+  assert.match(fs.readFileSync(path.join(paths.game(), 'options.txt'), 'utf8'), /^lang:es_es|version:3955/m);
+  assert.ok(fs.readFileSync(path.join(paths.game(), 'options.txt'), 'utf8').includes('version:3955'));
+});
+test('diagnóstico: informe útil y sin secretos', async () => {
+  const diag = require('../src/main/core/diag');
+  const paths = fakePaths(path.join(tmp, 'g10'));
+  fs.writeFileSync(path.join(paths.game(), 'options.txt'), 'version:3955\nresourcePacks:["vanilla","file/A.zip"]\n');
+  fs.mkdirSync(path.join(paths.game(), 'logs'), { recursive: true }); fs.writeFileSync(path.join(paths.game(), 'logs', 'latest.log'), 'x\n[Render thread/WARN]: Removed resource pack file/B.zip from options because it doesn\'t seem to exist\ny\n');
+  const r = diag.build({ version: '1.0.3', settings: { profile: 'vanilla' }, optifine: false, keyPresent: true, account: 'Tester (offline)', status: { source: 'remote', errors: [] }, server: { address: 'localhost', port: 25565, minecraftVersion: '1.21.1' },
+    packs: [{ id: 'razas', category: 'required', encrypted: true, requiresOptifine: true, version: '1.0.0', blocked: true }], state: { installed: { aetheria: { file: 'A.zip', valid: true, encrypted: true } } }, gameDir: paths.game(), privDir: paths.cache(), logFile: path.join(tmp, 'no.log') });
+  assert.match(r, /OMITIDO \(requiere OptiFine/); assert.match(r, /Clave de packs privados en el launcher: SÍ/); assert.match(r, /Removed resource pack file\/B\.zip/); assert.match(r, /resourcePacks:\["vanilla","file\/A\.zip"\]/);
+  assert.ok(!r.includes(KEY_B64));
+});
+
+test('manifiesto: server.requireOptifine', () => {
+  assert.strictEqual(validateManifest({ schemaVersion: 1, server: { requireOptifine: true } }).manifest.server.requireOptifine, true);
+  assert.ok(!validateManifest({ schemaVersion: 1, server: { requireOptifine: 'si' } }).ok);
+});

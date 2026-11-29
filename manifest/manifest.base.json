@@ -8,11 +8,13 @@
     "name": "AetheriaRPG",
     "address": "localhost",
     "port": 25565,
-    "minecraftVersion": "1.21.1"
+    "minecraftVersion": "1.21.1",
+    "requireOptifine": true
   },
   "urls": {
     "discord": "https://discord.gg/As9dpzaRTr",
-    "website": "https://lovely-phoenix-2200be.netlify.app"
+    "website": "https://lovely-phoenix-2200be.netlify.app",
+    "guide": "https://github.com/aetheria908-cmd/launcher1.21.1/blob/main/docs/AUTENTICACION.md"
   },
   "newsUrl": "https://raw.githubusercontent.com/aetheria908-cmd/launcher1.21.1/main/news/news.json",
   "maintenance": {
@@ -33,5 +35,12 @@
     "discordClientId": "",
     "discordGuildId": "",
     "discordTokenExchangeUrl": ""
+  },
+  "announcement": {
+    "text": "",
+    "level": "info",
+    "url": "",
+    "id": "",
+    "until": ""
   }
 }

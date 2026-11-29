@@ -21,4 +21,5 @@ function persist() {
   fs.renameSync(tmp, file);
   return true;
 }
-module.exports = { init, persist, data: () => mem };
+function wipe() { mem = { accounts: [], discord: null }; try { fs.rmSync(file, { force: true }); } catch { /* ignorar */ } }
+module.exports = { init, persist, wipe, data: () => mem };

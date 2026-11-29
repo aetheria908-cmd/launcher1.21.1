@@ -20,3 +20,17 @@ En `manifest/manifest.base.json`: `"maintenance": {"enabled": true, "message": "
 
 ## Enlaces
 `urls.discord` y `urls.website` (manifest.base.json) cambian los botones sin reconstruir el launcher.
+
+## Aviso del administrador (banner)
+Para avisos rápidos que ven todos los jugadores al abrir el launcher (sin bloquear el juego), edita `manifest/manifest.base.json` → `announcement`:
+```json
+"announcement": { "text": "Evento este sábado a las 20:00", "level": "warn", "url": "https://discord.gg/As9dpzaRTr", "id": "evento-nov", "until": "2026-11-20" }
+```
+- `level`: `info` (morado), `warn` (naranja) o `bad` (rojo).
+- `url` (opcional, https): añade el botón «Ver más».
+- `until` (opcional, `AAAA-MM-DD`): el aviso desaparece solo en esa fecha.
+- `id`: cámbialo cuando quieras que reaparezca para quienes ya lo cerraron.
+- Para quitarlo, deja `"text": ""`.
+
+## Novedades de cada versión
+Antes de publicar una versión nueva: añade una sección `## x.y.z` a `CHANGELOG.md`, ejecuta `node tools/build-changelog.js` y sube `version` en `package.json`. Los jugadores verán una ventana de «Novedades» una sola vez tras actualizar.

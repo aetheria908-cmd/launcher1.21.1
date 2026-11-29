@@ -47,7 +47,8 @@ const getStatus = () => status;
 // Configuración efectiva: manifiesto remoto > valores por defecto incluidos en el launcher.
 function server() {
   const b = bundled.server, r = getManifest().server;
-  return { name: r.name || b.name, address: r.address || b.address, port: r.port || b.port, minecraftVersion: r.minecraftVersion || b.minecraftVersion };
+  return { name: r.name || b.name, address: r.address || b.address, port: r.port || b.port, minecraftVersion: r.minecraftVersion || b.minecraftVersion,
+    requireOptifine: r.requireOptifine !== undefined ? r.requireOptifine : !!b.requireOptifine };
 }
 function urls() { return { ...bundled.urls, ...getManifest().urls }; }
 const brand = () => bundled.brand;

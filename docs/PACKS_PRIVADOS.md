@@ -29,10 +29,14 @@ node tools/encrypt-pack.js MiPack.zip --id mi-pack --category required --name "M
 ```
 También puedes pasarme el `.zip` por el chat y lo cifro yo. **Nunca subas el `.zip` original al repositorio.**
 
-## OptiFine
-- Un pack con carpeta `assets/*/optifine/` (CIT, CEM, animaciones…) se marca automáticamente `requiresOptifine`: solo se descarga y activa si el jugador juega **con OptiFine instalado** (Ajustes → Rendimiento → "Con OptiFine"). Sin OptiFine el launcher ni lo descarga.
-- Para cambiarlo, edita `requiresOptifine` en la ficha `.aep.json` (o `NombrePack.zip.json` en packs sin cifrar).
-- El launcher comprueba en optifine.net si hay versión oficial para 1.21.1 y guía la instalación (Ajustes → OptiFine).
+## OptiFine (automático)
+- El servidor lo exige (`manifest/manifest.base.json` → `server.requireOptifine: true`). La primera vez que el jugador pulsa **JUGAR**, el launcher descarga OptiFine de su web oficial (optifine.net, HTTPS), lo instala **sin ventanas** y juega con él. Si falla, abre el instalador normal de OptiFine como plan B; si tampoco, juega sin él y avisa.
+- Para no exigirlo: pon `requireOptifine` en `false`.
+- Un pack con carpeta `assets/*/optifine/` (CIT, CEM, animaciones…) se marca automáticamente `requiresOptifine`: solo se descarga y activa si se juega con OptiFine. Cámbialo en la ficha `.aep.json` (o `NombrePack.zip.json` en packs sin cifrar).
+- OptiFine es de sp614x y su descarga con anuncios financia el proyecto; si quieres apoyarlo: optifine.net/donate.
+
+## Los packs privados "no aparecen" en la carpeta
+Es a propósito: `.minecraft\resourcepacks` solo contiene los packs privados **mientras Minecraft está abierto**; al cerrarlo se borran. Las copias cifradas están en `cache\private`. Para comprobar que cargan: al cerrar Minecraft el launcher lee su registro y muestra "Texture Packs cargados correctamente…" o "Minecraft NO cargó…" con el motivo. También en Ajustes → General → Diagnóstico.
 
 ## Prioridad
 Mayor número = se aplica encima. Ahora: Aetheria 0 < Gremios 5 < Razas 10. Solo hay un archivo en conflicto entre packs (`textures/item/knowledge_book.png`, en Aetheria y Razas): gana Razas.

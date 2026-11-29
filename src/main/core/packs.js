@@ -35,6 +35,11 @@ async function decryptPack(paths, p) {
   return dest;
 }
 
+// Packs que se necesitarían pero se omiten porque requieren OptiFine y no se está jugando con él.
+function blockedList(manifest, settings, ctx) {
+  return manifest.resourcepacks.filter((p) => !applicable(p, ctx) && (p.category === 'required' || !!(settings.optionalPacks[p.id] && settings.optionalPacks[p.id].installed)));
+}
+
 // Descarga/actualiza SOLO lo necesario, descifra los privados, borra lo retirado y valida cada pack.
 async function sync({ manifest, settings, paths, progress, signal, ctx = {} }) {
   const st = loadState(paths);
@@ -93,6 +98,7 @@ function applyToOptions({ manifest, settings, paths, ctx = {} }) {
   opt.applyPacks(lines, activeFiles(manifest, settings, st, ctx), all);
   if (settings.graphics && settings.graphics.apply) opt.applyGraphics(lines, settings.graphics, settings.lang);
   else if (!text) opt.set(lines, 'lang', settings.lang);
+  if (!text) opt.set(lines, 'version', '3955'); // versión de datos de 1.21.1: evita que Minecraft migre un options.txt "antiguo"
   fs.writeFileSync(file, opt.serialize(lines));
 }
 
@@ -130,4 +136,16 @@ function activeInOptions(paths, manifest) {
   return { exists: true, entries };
 }
 
-module.exports = { sync, applyToOptions, list, activeFiles, loadState, activeInOptions, cleanupPrivate };
+// Lee el registro de Minecraft y comprueba si cargó de verdad los packs esperados ("Reloading ResourceManager: vanilla, file/X.zip").
+function verifyLoaded(paths, manifest, settings, ctx) {
+  let text;
+  try { text = fs.readFileSync(path.join(paths.game(), 'logs', 'latest.log'), 'utf8'); } catch { return null; }
+  const lines = text.split(/\r?\n/);
+  let loaded = null;
+  for (const l of lines) { const m = /Reloading ResourceManager:\s*(.*)$/.exec(l); if (m) loaded = m[1].split(',').map((x) => x.trim()).filter(Boolean); }
+  if (loaded === null) return null;
+  const expected = activeFiles(manifest, settings, loadState(paths), ctx).map((f) => 'file/' + f);
+  return { expected, loaded, missing: expected.filter((e) => !loaded.includes(e)), reasons: lines.filter((l) => /Removed resource pack|Failed to (load|open|read) .*pack|incompatible/i.test(l)).slice(-4) };
+}
+
+module.exports = { verifyLoaded, blockedList, sync, applyToOptions, list, activeFiles, loadState, activeInOptions, cleanupPrivate };

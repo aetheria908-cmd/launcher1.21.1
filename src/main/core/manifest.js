@@ -60,6 +60,7 @@ function validateManifest(m, appVersion = '0.0.0') {
     if (!/^\d+\.\d+(\.\d+)?$/.test(String(s.minecraftVersion))) errors.push('server.minecraftVersion inválida'); else out.server.minecraftVersion = String(s.minecraftVersion);
   }
   if (s.name) out.server.name = str(s.name, 60);
+  if (s.requireOptifine !== undefined) { if (typeof s.requireOptifine === 'boolean') out.server.requireOptifine = s.requireOptifine; else errors.push('server.requireOptifine debe ser true o false'); }
 
   out.urls = {};
   for (const [k, v] of Object.entries(m.urls || {})) {
@@ -73,6 +74,9 @@ function validateManifest(m, appVersion = '0.0.0') {
     if (re.test(String(au[k]))) out.auth[k] = String(au[k]); else errors.push(`auth.${k} no tiene un formato válido`);
   }
   if (au.discordTokenExchangeUrl) { if (httpsUrl(au.discordTokenExchangeUrl)) out.auth.discordTokenExchangeUrl = au.discordTokenExchangeUrl; else errors.push('auth.discordTokenExchangeUrl debe ser https'); }
+  const an = m.announcement || {};
+  if (an.url && !httpsUrl(an.url)) errors.push('announcement.url debe ser https');
+  out.announcement = { text: str(an.text, 300), level: ['info', 'warn', 'bad'].includes(an.level) ? an.level : 'info', url: an.url && httpsUrl(an.url) ? an.url : '', id: str(an.id, 40), until: /^\d{4}-\d{2}-\d{2}/.test(String(an.until || '')) ? String(an.until).slice(0, 25) : '' };
   out.newsUrl = m.newsUrl && httpsUrl(m.newsUrl) ? m.newsUrl : '';
   out.maintenance = { enabled: !!(m.maintenance && m.maintenance.enabled), message: str(m.maintenance && m.maintenance.message, 400) };
   out.launcher = { minVersion: str(m.launcher && m.launcher.minVersion, 20) || '0.0.0', message: str(m.launcher && m.launcher.message, 300) };

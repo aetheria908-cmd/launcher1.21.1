@@ -18,6 +18,13 @@ const DEFAULTS = {
   audio: { music: true, volume: 0.4, muted: false },
   media: { video: true, effects: true },
   selectedAccount: '',
+  window: null, // tamaño y posición de la ventana
+  ui: { scale: 1 },
+  lastSeenVersion: '',
+  dismissedAnnouncements: [],
+  consent: null, // { version, at, avatar } — aceptación del aviso legal
+  onboarded: false, // ya vio el asistente de bienvenida
+  stats: { playSeconds: 0, sessions: 0, lastPlayed: '', lastCheck: null },
   optionalPacks: {}, // id -> { installed, enabled }
   packPriority: {},  // id -> número (mayor = se aplica encima)
 };
@@ -57,6 +64,8 @@ function patch(p) {
   save();
   return data;
 }
-function reset() { data = merge(DEFAULTS, { installDir: data.installDir, selectedAccount: data.selectedAccount }); save(); return data; }
+// Borrado total (derecho de cancelación): vuelve a los valores de fábrica, incluida la aceptación legal.
+function wipeAll() { data = merge(DEFAULTS, {}); save(); return data; }
+function reset() { data = merge(DEFAULTS, { installDir: data.installDir, selectedAccount: data.selectedAccount, consent: data.consent, onboarded: data.onboarded }); save(); return data; }
 
-module.exports = { load, get: () => data, patch, reset, DEFAULTS };
+module.exports = { load, get: () => data, patch, reset, wipeAll, DEFAULTS };

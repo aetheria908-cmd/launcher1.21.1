@@ -7,12 +7,14 @@
     "name": "AetheriaRPG",
     "address": "localhost",
     "port": 25565,
-    "minecraftVersion": "1.21.1"
+    "minecraftVersion": "1.21.1",
+    "requireOptifine": true
   },
   "urls": {
     "discord": "https://discord.gg/As9dpzaRTr",
     "website": "https://lovely-phoenix-2200be.netlify.app",
-    "news": "https://lovely-phoenix-2200be.netlify.app/#noticias"
+    "news": "https://lovely-phoenix-2200be.netlify.app/#noticias",
+    "guide": "https://github.com/aetheria908-cmd/launcher1.21.1/blob/main/docs/AUTENTICACION.md"
   },
   "remote": {
     "manifestUrl": "https://raw.githubusercontent.com/aetheria908-cmd/launcher1.21.1/main/manifest/manifest.json",
@@ -26,7 +28,14 @@
     ]
   },
   "auth": {
-    "microsoft": { "clientId": "" },
-    "discord": { "clientId": "", "redirectPort": 53682, "guildId": "", "tokenExchangeUrl": "" }
+    "microsoft": {
+      "clientId": ""
+    },
+    "discord": {
+      "clientId": "",
+      "redirectPort": 53682,
+      "guildId": "",
+      "tokenExchangeUrl": ""
+    }
   }
 }

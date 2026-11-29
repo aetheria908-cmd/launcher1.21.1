@@ -24,13 +24,14 @@ const json = (o) => Buffer.from(JSON.stringify(o));
 const routes = {}; const hits = [];
 let base;
 const srv = http.createServer((req, res) => {
+  if (global.__offline) { req.socket.destroy(); return; } // simula "sin internet"
   const f = routes[req.url.split('?')[0]];
   hits.push(req.url);
   if (!f) { res.writeHead(404).end(); return; }
   res.writeHead(200, { 'Content-Length': f.length }); res.end(f);
 });
 
-let game, remote, accounts, settings, paths, events;
+let game, remote, accounts, settings, paths, events, legal;
 const emit = (ch, p) => events.push([ch, p]);
 const argsFile = path.join(tmp, 'java-args.txt');
 
@@ -53,7 +54,7 @@ test.before(async () => {
       game: ['--username', '${auth_player_name}', '--version', '${version_name}', '--gameDir', '${game_directory}', '--assetsDir', '${assets_root}', '--assetIndex', '${assets_index_name}', '--uuid', '${auth_uuid}', '--accessToken', '${auth_access_token}', '--userType', '${user_type}'] } });
   routes['/mc/1.21.1.json'] = vjson;
   routes['/mc/version_manifest_v2.json'] = json({ versions: [{ id: '1.21.1', url: base + '/mc/1.21.1.json', sha1: sha(vjson, 'sha1') }] });
-  const javaScript = Buffer.from('#!/bin/sh\nif [ "$1" = "-version" ]; then echo \'openjdk version "21.0.4" 2024-07-16\' >&2; exit 0; fi\nfor a in "$@"; do echo "$a"; done > "$FAKE_JAVA_OUT"\nGD=""; P=""; for a in "$@"; do if [ "$P" = "--gameDir" ]; then GD="$a"; fi; P="$a"; done\nls "$GD/resourcepacks" > "$FAKE_JAVA_OUT.ls"\nsleep 0.4\nexit 0\n');
+  const javaScript = Buffer.from('#!/bin/sh\nif [ "$1" = "-version" ]; then echo \'openjdk version "21.0.4" 2024-07-16\' >&2; exit 0; fi\nfor a in "$@"; do echo "$a"; done > "$FAKE_JAVA_OUT"\nGD=""; P=""; for a in "$@"; do if [ "$P" = "--gameDir" ]; then GD="$a"; fi; P="$a"; done\nls "$GD/resourcepacks" > "$FAKE_JAVA_OUT.ls"\nif [ -n "$FAKE_LOADED" ]; then mkdir -p "$GD/logs"; { echo "[12:00:00] [Render thread/INFO]: Reloading ResourceManager: $FAKE_LOADED"; [ -n "$FAKE_EXTRA" ] && echo "$FAKE_EXTRA"; } > "$GD/logs/latest.log"; fi\nsleep 0.4\nexit 0\n');
   const rtManifest = json({ files: { bin: { type: 'directory' }, 'bin/java.exe': { type: 'file', downloads: { raw: { url: base + '/rt/java.exe', sha1: sha(javaScript, 'sha1'), size: javaScript.length } } } } });
   routes['/rt/java.exe'] = javaScript; routes['/rt/manifest.json'] = rtManifest;
   routes['/runtime/all.json'] = json({ 'windows-x64': { 'java-runtime-delta': [{ manifest: { url: base + '/rt/manifest.json', sha1: sha(rtManifest, 'sha1'), size: rtManifest.length } }] }, 'windows-x86': {}, 'windows-arm64': {} });
@@ -69,8 +70,11 @@ test.before(async () => {
     remote: { manifestUrl: base + '/manifest.json', newsUrl: base + '/news.json', allowedHosts: ['127.0.0.1'] }, auth: { microsoft: { clientId: '' }, discord: { clientId: '', redirectPort: 53682, guildId: '', tokenExchangeUrl: '' } } }));
   paths = require('../src/main/core/paths'); settings = require('../src/main/core/settings'); remote = require('../src/main/core/remote');
   accounts = require('../src/main/auth/accounts'); game = require('../src/main/game');
+  fs.copyFileSync(path.join(__dirname, '..', 'config', 'legal.json'), path.join(dirs.appDir, 'config', 'legal.json'));
+  legal = require('../src/main/core/legal');
   const log = require('../src/main/core/logger'); const store = require('../src/main/core/store');
-  log.init(paths.logs()); settings.load(paths.userData()); store.init(paths.userData()); remote.loadBundled(paths.appDir()); game.setVersion('1.0.0');
+  log.init(paths.logs()); settings.load(paths.userData()); store.init(paths.userData()); remote.loadBundled(paths.appDir()); legal.load(paths.appDir()); game.setVersion('1.0.0');
+  settings.patch({ consent: { version: legal.get().version, at: new Date().toISOString(), avatar: false } });
   const javaPath = path.join(tmp, 'fakejava.sh'); fs.writeFileSync(javaPath, javaScript, { mode: 0o755 });
   process.env.FAKE_JAVA_OUT = argsFile;
   settings.patch({ javaMode: 'custom', javaPath });
@@ -182,4 +186,73 @@ test('pack privado en el flujo real: descifrado mientras Minecraft corre y borra
   assert.ok(fs.existsSync(path.join(paths.cache(), 'private', 'Privado.aep')), 'el cifrado se conserva para la próxima vez');
   assert.ok(fs.readFileSync(path.join(paths.game(), 'options.txt'), 'utf8').includes('file/Privado.zip'));
   assert.ok(!fs.readFileSync(path.join(paths.game(), 'options.txt'), 'utf8').includes('Opti.zip'));
+});
+
+test('tras cerrar Minecraft: avisa si los packs se cargaron o por qué no', async () => {
+  const waitIdle = () => new Promise((r) => { const iv = setInterval(() => { if (!game.isRunning()) { clearInterval(iv); r(); } }, 40); });
+  const lastToast = (kind) => events.filter((e) => e[0] === 'toast' && e[1].kind === kind).map((e) => e[1].text);
+  process.env.FAKE_LOADED = 'vanilla, file/Base.zip, file/Privado.zip'; process.env.FAKE_EXTRA = '';
+  events = []; await game.play(emit); await waitIdle();
+  assert.ok(lastToast('ok').some((t) => /cargados correctamente.*Base.*Privado/.test(t)), JSON.stringify(events.filter((e) => e[0] === 'toast')));
+  process.env.FAKE_LOADED = 'vanilla, file/Base.zip'; process.env.FAKE_EXTRA = "[12:00:01] [Render thread/WARN]: Removed resource pack file/Privado.zip from options because it doesn't seem to exist anymore";
+  events = []; await game.play(emit); await waitIdle();
+  const err = lastToast('error').join(' ');
+  assert.match(err, /NO cargó.*Privado\.zip/); assert.match(err, /doesn't seem to exist/);
+  delete process.env.FAKE_LOADED; delete process.env.FAKE_EXTRA;
+});
+
+test('SIN INTERNET: se puede jugar con lo que ya está instalado (usa la configuración guardada)', async () => {
+  const waitIdle = () => new Promise((r) => { const iv = setInterval(() => { if (!game.isRunning()) { clearInterval(iv); r(); } }, 40); });
+  process.env.FAKE_LOADED = 'vanilla, file/Base.zip, file/Privado.zip'; process.env.FAKE_EXTRA = '';
+  fs.rmSync(argsFile, { force: true });
+  global.__offline = true;
+  try {
+    events = [];
+    await game.play(emit); await waitIdle();
+  } finally { global.__offline = false; delete process.env.FAKE_LOADED; delete process.env.FAKE_EXTRA; }
+  assert.ok(fs.existsSync(argsFile), 'Minecraft se lanzó sin internet');
+  assert.ok(!events.some((e) => e[0] === 'toast' && e[1].kind === 'error'), JSON.stringify(events.filter((e) => e[0] === 'toast')));
+  assert.strictEqual(remote.getStatus().source, 'cache', 'usó el manifiesto guardado');
+});
+
+test('estadísticas: cuenta tiempo jugado y guarda el resultado de la verificación de packs', async () => {
+  const waitIdle = () => new Promise((r) => { const iv = setInterval(() => { if (!game.isRunning()) { clearInterval(iv); r(); } }, 40); });
+  const before = settings.get().stats.sessions || 0;
+  process.env.FAKE_LOADED = 'vanilla, file/Base.zip, file/Privado.zip'; process.env.FAKE_EXTRA = '';
+  game.setMinSession(0);
+  await game.play(emit); await waitIdle();
+  game.setMinSession(3000); delete process.env.FAKE_LOADED; delete process.env.FAKE_EXTRA;
+  const st = settings.get().stats;
+  assert.strictEqual(st.sessions, before + 1); assert.ok(st.playSeconds >= 0 && st.lastPlayed);
+  assert.ok(st.lastCheck && st.lastCheck.ok && st.lastCheck.loaded.includes('Base.zip') && st.lastCheck.missing.length === 0);
+  const s0 = st.sessions; await game.play(emit); await waitIdle(); // sesión de <3 s (fallo de arranque): no cuenta
+  assert.strictEqual(settings.get().stats.sessions, s0);
+});
+
+test('AVISO LEGAL: sin aceptar no se descarga ni se juega; tras aceptar sí', async () => {
+  const saved = settings.get().consent;
+  hits.length = 0;
+  settings.patch({ consent: null });
+  try {
+    for (const fn of [() => game.play(emit), () => game.update(emit, false), () => game.update(emit, true), () => game.packRepair(emit), () => game.optifineAuto(emit)])
+      await assert.rejects(fn(), (e) => e.code === 'LEGAL' && /aceptar el aviso legal/.test(e.message));
+    assert.strictEqual(hits.length, 0, 'ninguna conexión sin consentimiento');
+    settings.patch({ consent: { version: 'otra-version-vieja', at: 'x', avatar: false } }); // texto legal cambió → hay que aceptar de nuevo
+    await assert.rejects(game.play(emit), (e) => e.code === 'LEGAL');
+  } finally { settings.patch({ consent: saved }); }
+  assert.ok(legal.consented(settings.get()));
+});
+test('BORRAR MIS DATOS: elimina sesiones, ajustes y caché pero conserva el juego y los mundos', async () => {
+  const privacy = require('../src/main/core/privacy'), store = require('../src/main/core/store');
+  accounts.addOffline('Borrame_1'); 
+  fs.mkdirSync(path.join(paths.game(), 'saves', 'Mundo1'), { recursive: true }); fs.writeFileSync(path.join(paths.game(), 'saves', 'Mundo1', 'level.dat'), 'mundo');
+  fs.writeFileSync(path.join(paths.cache(), 'basura.tmp'), 'x');
+  assert.ok(store.data().accounts.length > 0);
+  privacy.wipeLocalData({ paths, store, settings });
+  assert.deepStrictEqual(store.data().accounts, []); assert.strictEqual(store.data().discord, null);
+  assert.ok(!fs.existsSync(path.join(paths.userData(), 'accounts.bin')), 'se borra el archivo de sesiones');
+  assert.strictEqual(settings.get().consent, null); assert.strictEqual(settings.get().selectedAccount, ''); assert.strictEqual(settings.get().onboarded, false);
+  assert.ok(!fs.existsSync(path.join(paths.cache(), 'basura.tmp')));
+  assert.ok(fs.existsSync(path.join(paths.game(), 'saves', 'Mundo1', 'level.dat')), 'los mundos NO se tocan');
+  settings.patch({ consent: { version: legal.get().version, at: new Date().toISOString(), avatar: false } }); // restaurar para el resto de pruebas
 });

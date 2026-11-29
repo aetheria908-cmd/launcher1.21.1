@@ -48,7 +48,7 @@ async function pingServer(host, port, timeout = 4000, protocol = 767) {
     const sock = net.connect({ host: target.host, port: target.port });
     const done = (r) => { if (finished) return; finished = true; sock.destroy(); resolve(r); };
     const result = (latency) => ({ online: true, motd: clean(flatten(status.description)), version: status.version || null,
-      players: status.players ? { online: status.players.online, max: status.players.max } : null, latency });
+      players: status.players ? { online: status.players.online, max: status.players.max, sample: Array.isArray(status.players.sample) ? status.players.sample.map((p) => clean(String((p && p.name) || ''))).filter(Boolean).slice(0, 12) : [] } : null, latency });
     sock.setTimeout(timeout, () => done(status ? result(null) : { online: false, reason: 'timeout' }));
     sock.on('error', (e) => done({ online: false, reason: e.code || e.message }));
     sock.on('connect', () => {

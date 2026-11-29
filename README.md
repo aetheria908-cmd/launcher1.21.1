@@ -21,6 +21,7 @@ Los jugadores solo abren el launcher, inician sesión y pulsan **JUGAR / UNIRSE*
 | [INSTALACION](docs/INSTALACION.md) | Cómo generar el instalador y entregarlo a los jugadores |
 | [AUTENTICACION](docs/AUTENTICACION.md) | **Lo que debes proporcionar**: Client ID de Microsoft y de Discord |
 | [TEXTURE_PACKS](docs/TEXTURE_PACKS.md) | Cómo añadir, actualizar y retirar packs |
+| [LEGAL](docs/LEGAL.md) | **Aviso legal y permisos**, privacidad, borrado de datos |
 | [PACKS_PRIVADOS](docs/PACKS_PRIVADOS.md) | **Packs cifrados**, clave `PACK_KEY`, OptiFine y prioridades |
 | [NOTICIAS_Y_RECURSOS](docs/NOTICIAS_Y_RECURSOS.md) | Noticias, música, vídeos, imágenes, mantenimiento |
 | [CAMBIAR_IP](docs/CAMBIAR_IP.md) | Cambiar `localhost` por la IP/dominio definitivo |

@@ -87,7 +87,7 @@ for (const [kind, exts] of Object.entries(kinds)) {
   }
 }
 
-const out = { schemaVersion: 1, generatedAt: '', server: base.server, urls: base.urls, newsUrl: base.newsUrl, auth: base.auth || {}, maintenance: base.maintenance, launcher: base.launcher, settings: base.settings, resourcepacks: packs, media };
+const out = { schemaVersion: 1, generatedAt: '', server: base.server, urls: base.urls, newsUrl: base.newsUrl, auth: base.auth || {}, announcement: base.announcement || {}, maintenance: base.maintenance, launcher: base.launcher, settings: base.settings, resourcepacks: packs, media };
 const v = validateManifest(out, '999.0.0');
 if (!v.ok) errors.push(...v.errors);
 const ids = new Set();

@@ -35,6 +35,10 @@ const insp = inspectPack(src);
 for (const w of insp.warnings) console.warn('AVISO:', w);
 if (!insp.ok) die('Pack inválido: ' + insp.errors.join(' | '));
 
+const { deepCheck } = require('../src/main/core/deepcheck');
+const deep = deepCheck(src);
+for (const w of deep.warnings) console.warn('AVISO:', w);
+for (const e of deep.errors) console.warn('PROBLEMA DE CONTENIDO (no bloquea, pero revísalo):', e);
 const plain = fs.readFileSync(src);
 const plainSha256 = crypto.createHash('sha256').update(plain).digest('hex');
 const release = flag('release-url');

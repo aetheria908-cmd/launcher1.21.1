@@ -25,6 +25,7 @@
   <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
   <symbol id="i-max" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3L16 12l4 4.5"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></symbol>
 </defs></svg>
 
@@ -59,6 +60,7 @@
   </header>
 
   <aside id="side">
+   <div id="sideTop">
     <div id="logo">
       <div class="emblem"><img src="assets/logo.png" alt=""></div>
       <div class="lt"><h1 id="brandName">Aetheria</h1><p id="brandTag"></p></div>
@@ -67,6 +69,7 @@
       <button data-open="discord"><svg class="i"><use href="#i-chat"/></svg><span>Discord</span><svg class="i ext"><use href="#i-ext"/></svg></button>
       <button data-open="website"><svg class="i"><use href="#i-globe"/></svg><span>Sitio web</span><svg class="i ext"><use href="#i-ext"/></svg></button>
       <button id="navNews"><svg class="i"><use href="#i-scroll"/></svg><span>Noticias</span></button>
+      <button id="navShots"><svg class="i"><use href="#i-image"/></svg><span>Capturas</span></button>
       <button id="navInfo"><svg class="i"><use href="#i-info"/></svg><span>Información</span></button>
       <button id="navSettings"><svg class="i"><use href="#i-gear"/></svg><span>Ajustes</span></button>
     </nav>
@@ -76,7 +79,8 @@
       <div class="kv"><span>Versión</span><b id="srvVer">—</b></div>
       <div class="kv"><span>Jugadores</span><b id="srvPlayers">—</b></div>
     </section>
-    <div class="grow"></div>
+   </div>
+   <div id="sideBottom">
     <section id="accountCard" class="panel">
       <button id="accBtn" class="acc">
         <span class="avwrap"><img id="accAvatar" alt="" class="avatar"><svg class="i ph"><use href="#i-user"/></svg></span>
@@ -87,8 +91,10 @@
         <span class="at"><b id="dcName">Vincular Discord</b><small id="dcSub">Opcional</small></span>
       </button>
     </section>
+    <div id="packStatus" class="muted" role="status"></div>
     <section id="playBox">
       <div id="prog" class="hidden">
+        <div id="steps"></div>
         <div id="progLabel">Preparando…</div>
         <div class="bar"><div id="progFill"></div></div>
         <div id="progInfo" class="muted"></div>
@@ -98,6 +104,7 @@
       <button id="cancelBtn" class="ghost hidden">CANCELAR</button>
       <div id="verTag" class="muted">v1.0.0</div>
     </section>
+   </div>
   </aside>
 
   <main id="main">

@@ -1,7 +1,9 @@
 'use strict';
 const fs = require('fs');
 const { hashFile } = require('./util');
+const path = require('path');
 const { downloadRetry, pool } = require('./http');
+const { ensureSpace } = require('./diskspace');
 
 async function valid(f, full) {
   try {
@@ -22,7 +24,9 @@ async function ensureFiles(list, { progress, signal, full = false, concurrency =
     if (!(await valid(f, full))) missing.push(f);
   }
   if (!missing.length) return 0;
-  progress.addTotal(missing.reduce((a, f) => a + (f.size || 0), 0));
+  const total = missing.reduce((a, f) => a + (f.size || 0), 0);
+  if (total > 0) ensureSpace(path.dirname(missing[0].dest), total);
+  progress.addTotal(total);
   await pool(missing, concurrency, (f) => downloadRetry(f.url, f.dest, {
     sha1: f.sha1, sha256: f.sha256, size: f.size, signal, strict, onBytes: (b) => progress.add(b),
   }), signal);
