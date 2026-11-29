@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T23:45:12.311Z",
+  "generatedAt": "2026-11-29T23:54:00.312Z",
   "server": {
     "name": "AetheriaRPG",
     "address": "localhost",
@@ -40,7 +40,30 @@
     "defaultVideo": "",
     "defaultMusic": ""
   },
-  "resourcepacks": [],
+  "resourcepacks": [
+    {
+      "id": "bettermodel",
+      "name": "BetterModel",
+      "description": "Modelos custom (BetterModel)",
+      "file": "BetterModel.zip",
+      "url": "https://raw.githubusercontent.com/aetheria908-cmd/launcher1.21.1/main/resources/resourcepacks/required/BetterModel.zip",
+      "sha256": "e3e3957a5d7209bf79a0687d03e545ec8fe635a0858b9d59fb604302b338941e",
+      "size": 12384150,
+      "category": "required",
+      "requiresOptifine": false,
+      "packFormat": 34,
+      "version": "1.0.0",
+      "updatedAt": "2026-11-29",
+      "priority": 20,
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "e3e3957a5d7209bf79a0687d03e545ec8fe635a0858b9d59fb604302b338941e",
+          "date": "2026-11-29"
+        }
+      ]
+    }
+  ],
   "media": {
     "music": [],
     "videos": [],
