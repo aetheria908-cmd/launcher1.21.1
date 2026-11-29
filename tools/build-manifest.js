@@ -45,6 +45,8 @@ for (const cat of ['required', 'optional']) {
   const files = list(dir, ['.zip', '.aep']);
   // Fichas de packs privados alojados fuera del repositorio (GitHub Release): NombrePack.aep.json sin el .aep al lado
   for (const n of list(dir, ['.json'])) if (/\.aep\.json$/i.test(n) && !files.includes(n.replace(/\.json$/i, ''))) { if (meta(path.join(dir, n.replace(/\.json$/i, ''))).external) files.push(n.replace(/\.json$/i, '')); }
+  // Packs SIN cifrar alojados en una GitHub Release: NombrePack.zip.json (external:true, url, sha256, size) sin el .zip al lado
+  for (const n of list(dir, ['.json'])) if (/\.zip\.json$/i.test(n) && !files.includes(n.replace(/\.json$/i, ''))) { if (meta(path.join(dir, n.replace(/\.json$/i, ''))).external) files.push(n.replace(/\.json$/i, '')); }
   for (const name of files.sort()) {
     const abs = path.join(dir, name), m = meta(abs), isAep = /\.aep$/i.test(name);
     let e;
@@ -55,6 +57,9 @@ for (const cat of ['required', 'optional']) {
         e = { id: m.id || slug(name), name: m.name || name.replace(/\.[^.]+$/, ''), description: m.description || '', file: name, url: m.url, sha256: m.sha256, size: m.size };
       } else { e = entry(abs, `resources/resourcepacks/${cat}/${name}`); if (!e) continue; }
       Object.assign(e, { category: cat, encrypted: true, packFile: m.packFile, plainSha256: m.plainSha256, requiresOptifine: !!m.requiresOptifine, packFormat: m.packFormat, _meta: m });
+    } else if (m.external) {
+      if (!/^https:\/\//.test(m.url || '') || !m.sha256 || !m.size) { errors.push(`${name}.json: un pack externo necesita url (https), sha256 y size`); continue; }
+      e = { id: m.id || slug(name), name: m.name || name.replace(/\.[^.]+$/, ''), description: m.description || '', file: name, url: m.url, sha256: m.sha256, size: m.size, category: cat, requiresOptifine: !!m.requiresOptifine, packFormat: m.packFormat || 34, _meta: m };
     } else {
       const insp = inspectPack(abs);
       for (const w of insp.warnings) console.warn(`AVISO ${name}: ${w}`);
