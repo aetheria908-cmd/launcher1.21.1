@@ -1,0 +1,12 @@
+{
+    "id":  "aetheria-fusion",
+    "name":  "Aetheria Fusion",
+    "description":  "Aetheria, Razas, Forja y Gremios en un solo pack",
+    "priority":  10,
+    "requiresOptifine":  true,
+    "external":  true,
+    "url":  "https://github.com/aetheria908-cmd/launcher1.21.1/releases/download/resources/Aetheria_Fusion.zip",
+    "sha256":  "d425baff444e28600aaa98ab504d3b6942f8084a00ee1ce959ce0b86623f26d5",
+    "size":  65748398,
+    "packFormat":  34
+}
