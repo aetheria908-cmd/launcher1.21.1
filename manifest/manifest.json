@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T00:03:22.044Z",
+  "generatedAt": "2026-11-30T02:49:50.674Z",
   "server": {
     "name": "AetheriaRPG",
-    "address": "localhost",
+    "address": "molecule-foot.tun.ply.gg",
     "port": 25565,
     "minecraftVersion": "1.21.1",
     "requireOptifine": true
