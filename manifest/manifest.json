@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T23:54:00.312Z",
+  "generatedAt": "2026-11-30T00:03:22.044Z",
   "server": {
     "name": "AetheriaRPG",
     "address": "localhost",
@@ -41,6 +41,28 @@
     "defaultMusic": ""
   },
   "resourcepacks": [
+    {
+      "id": "aetheria-fusion",
+      "name": "Aetheria Fusion",
+      "description": "Aetheria, Razas, Forja y Gremios en un solo pack",
+      "file": "Aetheria_Fusion.zip",
+      "url": "https://github.com/aetheria908-cmd/launcher1.21.1/releases/download/resources/Aetheria_Fusion.zip",
+      "sha256": "d425baff444e28600aaa98ab504d3b6942f8084a00ee1ce959ce0b86623f26d5",
+      "size": 65748398,
+      "category": "required",
+      "requiresOptifine": true,
+      "packFormat": 34,
+      "version": "1.0.0",
+      "updatedAt": "2026-11-30",
+      "priority": 10,
+      "history": [
+        {
+          "version": "1.0.0",
+          "sha256": "d425baff444e28600aaa98ab504d3b6942f8084a00ee1ce959ce0b86623f26d5",
+          "date": "2026-11-30"
+        }
+      ]
+    },
     {
       "id": "bettermodel",
       "name": "BetterModel",
