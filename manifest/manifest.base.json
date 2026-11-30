@@ -6,7 +6,7 @@
   },
   "server": {
     "name": "AetheriaRPG",
-    "address": "localhost",
+    "address": "molecule-foot.tun.ply.gg",
     "port": 25565,
     "minecraftVersion": "1.21.1",
     "requireOptifine": true
