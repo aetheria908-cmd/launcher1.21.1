@@ -5,14 +5,14 @@
   },
   "server": {
     "name": "AetheriaRPG",
-    "address": "localhost",
+    "address": "molecule-foot.tun.ply.gg",
     "port": 25565,
     "minecraftVersion": "1.21.1",
     "requireOptifine": true
   },
   "urls": {
     "discord": "https://discord.gg/As9dpzaRTr",
-    "website": "https://lovely-phoenix-2200be.netlify.app",
+    "website": "https://aetheriarpg.netlify.app/#inicio",
     "news": "https://lovely-phoenix-2200be.netlify.app/#noticias",
     "guide": "https://github.com/aetheria908-cmd/launcher1.21.1/blob/main/docs/AUTENTICACION.md"
   },
